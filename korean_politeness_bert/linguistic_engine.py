@@ -950,6 +950,22 @@ def auxiliary_request(text):
     match = re.search(r'(줘)(?:[.!~]+)?$|(줄래|줄\s*수\s*있(?:어|니))\s*\?$', text.rstrip())
     if match is None:
         return None
+    tokens = get_kiwi().tokenize(text)
+    for i, token in enumerate(tokens):
+        if token.start != match.start() or token.form != '주' or token.tag != 'VX':
+            continue
+        # An overt subject in the same clause may describe someone giving help.
+        if any(
+            j > 0 and
+            (t.tag == 'JKS' and tokens[j - 1].form not in ('네', '너') or
+             t.tag == 'JX' and tokens[j - 1].form in ('나', '저') and t.form in ('는', 'ᆫ')) and
+            not any(k.tag == 'ETM' or (k.tag == 'EC' and k.form not in ('아', '어', '여'))
+                    for k in tokens[j + 1:i])
+            for j, t in enumerate(tokens[:i])
+        ):
+            return None
+        return match
+    return None
 
 
 def speech_act_subject(text):
@@ -968,22 +984,6 @@ def speech_act_subject(text):
             previous.form in listener_forms or previous.form in ('나', '저', '우리', '저희'))
         if (token.tag == 'JKS' or is_personal_topic) and not any(t.tag == 'ETM' for t in tokens[i + 1:]):
             return 'listener' if previous.form in listener_forms else 'non_listener'
-    return None
-    tokens = get_kiwi().tokenize(text)
-    for i, token in enumerate(tokens):
-        if token.start != match.start() or token.form != '주' or token.tag != 'VX':
-            continue
-        # An overt subject in the same clause may describe someone giving help.
-        if any(
-            j > 0 and
-            (t.tag == 'JKS' and tokens[j - 1].form not in ('네', '너') or
-             t.tag == 'JX' and tokens[j - 1].form in ('나', '저') and t.form in ('는', 'ᆫ')) and
-            not any(k.tag == 'ETM' or (k.tag == 'EC' and k.form not in ('아', '어', '여'))
-                    for k in tokens[j + 1:i])
-            for j, t in enumerate(tokens[:i])
-        ):
-            return None
-        return match
     return None
 
 
