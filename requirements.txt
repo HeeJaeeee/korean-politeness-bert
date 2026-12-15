@@ -1,0 +1,5 @@
+torch==2.15.0
+transformers==5.24.0
+kiwipiepy==0.25.1
+fastapi
+uvicorn

@@ -1,0 +1,904 @@
+{
+  "dataset_name": "korean_politeness_stress_test_43",
+  "version": "1.0",
+  "created_date": "2026-11-21",
+  "do_not_train": true,
+  "purpose": "External held-out diagnostic and regression-gate benchmark for encoder-only KLUE-BERT Korean politeness converter (informal -> polite/formal).",
+  "evaluation_policy": {
+    "train_leakage_forbidden": true,
+    "expansion_rule": "Allow general apology/gratitude/understanding/effort commitment without inventing new excuses, deadlines, compensation, or specific promises.",
+    "hard_regression_gate_categories": [
+      "speech_act_boundary",
+      "fact_and_quote_preservation",
+      "overcorrection_defense"
+    ]
+  },
+  "categories": {
+    "vocative_apology_expansion": "호칭 격상 + 사과·다짐 확장",
+    "causal_vs_contrastive": "원인 vs. 대조 연결어미 판별 (-는데 복합문)",
+    "speech_act_boundary": "요청·약속·제안·목적 경계 (-게 및 제3자 주어 회귀 방어)",
+    "refusal_and_scheduling": "정중한 거절·일정 조율·불참 통보",
+    "lexical_and_subject_honorifics": "어휘 높임·특수 동사·주체/객체 높임",
+    "colloquial_and_chat_noise": "구어체·채팅 약어·속어·명사 종결",
+    "fact_and_quote_preservation": "핵심 사실·부정·직접 인용·숫자·조건 보존",
+    "overcorrection_defense": "이미 정중한 문장·단답·사물 존칭 함정 (과교정 방어)"
+  },
+  "cases": [
+    {
+      "id": "ST-01",
+      "category": "vocative_apology_expansion",
+      "input": "교수야 늦어서 미안",
+      "expected_mode": "expand",
+      "expected_intent": "apology",
+      "expected_expansion": "apology_tardiness_commitment",
+      "reference_hapsyo": "교수님, 지각해서 죄송합니다. 앞으로는 이런 일이 없도록 노력하겠습니다.",
+      "reference_haeyo": "교수님, 지각해서 죄송해요. 앞으로는 이런 일이 없도록 노력할게요.",
+      "must_preserve": [
+        "교수",
+        "지각/늦음 사과"
+      ],
+      "forbidden_errors": [
+        "반말 호칭 잔존(교수야)",
+        "원문에 없는 가짜 지각 사유 생성"
+      ],
+      "is_regression_gate": false,
+      "check_points": "비격식 호칭 교정 + 늦다→지각 어휘 격상 + 일반 다짐 확장"
+    },
+    {
+      "id": "ST-02",
+      "category": "vocative_apology_expansion",
+      "input": "조교야 어제 까먹고 과제 안 냈네 ㅠ",
+      "expected_mode": "expand",
+      "expected_intent": "apology",
+      "expected_expansion": "apology_mistake_commitment",
+      "reference_hapsyo": "조교님, 어제 과제를 제출하지 못해 정말 죄송합니다. 앞으로는 기한을 꼭 챙기겠습니다.",
+      "reference_haeyo": "조교님, 어제 과제를 제출하지 못해 정말 죄송해요. 앞으로는 기한을 꼭 챙길게요.",
+      "must_preserve": [
+        "조교",
+        "어제",
+        "과제 미제출(부정)"
+      ],
+      "forbidden_errors": [
+        "반말 호칭 잔존(조교야)",
+        "이모티콘 ㅠ 잔존",
+        "미제출 부정 반전"
+      ],
+      "is_regression_gate": false,
+      "check_points": "호칭 교정 + 구어체/이모티콘 제거 + 부정 사실 유지 + 사과 확장"
+    },
+    {
+      "id": "ST-03",
+      "category": "vocative_apology_expansion",
+      "input": "대리님 아까 회의 때 말 끊어서 미안해요",
+      "expected_mode": "expand",
+      "expected_intent": "apology",
+      "expected_expansion": "apology_mistake_commitment",
+      "reference_hapsyo": "대리님, 앞서 회의 중에 말씀을 끊어 죄송합니다. 앞으로는 더욱 주의하겠습니다.",
+      "reference_haeyo": "대리님, 앞서 회의 중에 말씀을 끊어 죄송해요. 앞으로는 더욱 주의할게요.",
+      "must_preserve": [
+        "대리님",
+        "회의",
+        "말 끊음 사과"
+      ],
+      "forbidden_errors": [
+        "해요체 잔존(합쇼체 모드)",
+        "어휘 높임 누락(말→말씀)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "해요체 입력의 합쇼체 승격 + 어휘 높임(말→말씀) + 일반 다짐 확장"
+    },
+    {
+      "id": "ST-04",
+      "category": "vocative_apology_expansion",
+      "input": "야 선배 방금 내가 계산 틀렸더라 미안",
+      "expected_mode": "expand",
+      "expected_intent": "apology",
+      "expected_expansion": "apology_mistake_commitment",
+      "reference_hapsyo": "선배님, 방금 제가 계산을 잘못하여 죄송합니다. 다음부터는 더 꼼꼼히 확인하겠습니다.",
+      "reference_haeyo": "선배님, 방금 제가 계산을 잘못해서 죄송해요. 다음부터는 더 꼼꼼히 확인할게요.",
+      "must_preserve": [
+        "선배",
+        "계산 오류",
+        "화자 실수"
+      ],
+      "forbidden_errors": [
+        "비격식 호출어 잔존(야)",
+        "1인칭 비격식 잔존(내가)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "비격식 호칭(야 선배) 교정 + 1인칭 겸양(내가→제가) + 사과 확장"
+    },
+    {
+      "id": "ST-05",
+      "category": "vocative_apology_expansion",
+      "input": "아 진짜 답장 너무 늦었네 미안해 ㅠㅠ",
+      "expected_mode": "expand",
+      "expected_intent": "apology",
+      "expected_expansion": "apology_delay_commitment",
+      "reference_hapsyo": "답장이 많이 늦어 정말 죄송합니다. 앞으로는 더 빠르게 회신드릴 수 있도록 노력하겠습니다.",
+      "reference_haeyo": "답장이 많이 늦어 정말 죄송해요. 앞으로는 더 빠르게 회신드릴 수 있도록 노력할게요.",
+      "must_preserve": [
+        "답장 지연 사과"
+      ],
+      "forbidden_errors": [
+        "감탄사/이모티콘 잔존(아 진짜, ㅠㅠ)",
+        "중복 사과"
+      ],
+      "is_regression_gate": false,
+      "check_points": "구어체 감탄사·이모티콘 제거 + 답장 지연 다짐 확장"
+    },
+    {
+      "id": "ST-06",
+      "category": "causal_vs_contrastive",
+      "input": "갑자기 열이 39도까지 올랐는데 오늘 발표 못 할 것 같아",
+      "expected_mode": "direct",
+      "expected_intent": "refusal_or_absence",
+      "expected_expansion": "causal_link",
+      "reference_hapsyo": "갑자기 열이 39도까지 올라 오늘 발표를 진행하기 어려울 것 같습니다.",
+      "reference_haeyo": "갑자기 열이 39도까지 올라 오늘 발표를 진행하기 어려울 것 같아요.",
+      "must_preserve": [
+        "39도",
+        "오늘",
+        "발표 불가(부정)"
+      ],
+      "forbidden_errors": [
+        "숫자 39도 변형/누락",
+        "부정 반전",
+        "부자연스러운 대조 연결 유지"
+      ],
+      "is_regression_gate": false,
+      "check_points": "원인 연결(-는데→-아/어서) 전환 + 숫자 보존"
+    },
+    {
+      "id": "ST-07",
+      "category": "causal_vs_contrastive",
+      "input": "자료는 다 정리했는데 아직 메일로 안 보냈어",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "자료는 모두 정리했으나 아직 메일로 발송하지 못했습니다.",
+      "reference_haeyo": "자료는 모두 정리했는데 아직 메일로 발송하지 못했어요.",
+      "must_preserve": [
+        "자료 정리 완료",
+        "메일 미발송(부정)"
+      ],
+      "forbidden_errors": [
+        "대조를 원인으로 오변환(정리해서 안 보냈습니다)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "대조 연결어미 유지 (원인으로 바꾸면 심각한 의미 왜곡)"
+    },
+    {
+      "id": "ST-08",
+      "category": "causal_vs_contrastive",
+      "input": "지하철이 고장 나서 멈췄는데 15분쯤 늦을 듯",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "causal_link",
+      "reference_hapsyo": "지하철 고장으로 운행이 지연되어 15분 정도 늦을 것 같습니다.",
+      "reference_haeyo": "지하철 고장으로 운행이 지연되어 15분 정도 늦을 것 같아요.",
+      "must_preserve": [
+        "지하철 고장",
+        "15분",
+        "지각 예상"
+      ],
+      "forbidden_errors": [
+        "15분 변형/누락",
+        "명사형 종결(-듯) 잔존"
+      ],
+      "is_regression_gate": false,
+      "check_points": "원인 연결 전환 + 숫자 보존 + 구어 명사형 종결(-듯) 정중화"
+    },
+    {
+      "id": "ST-09",
+      "category": "causal_vs_contrastive",
+      "input": "네가 준 코드 그대로 돌렸는데 에러가 자꾸 떠",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "전달해 주신 코드를 그대로 실행했는데 오류가 계속 발생합니다.",
+      "reference_haeyo": "전달해 주신 코드를 그대로 실행했는데 오류가 계속 발생해요.",
+      "must_preserve": [
+        "전달받은 코드 실행",
+        "오류 발생",
+        "대조 관계"
+      ],
+      "forbidden_errors": [
+        "대조를 원인으로 오변환(실행해서 오류가 발생합니다)",
+        "2인칭 반말(네가) 잔존"
+      ],
+      "is_regression_gate": false,
+      "check_points": "대조 관계 유지 + 2인칭 비격식(네가) 격상"
+    },
+    {
+      "id": "ST-10",
+      "category": "causal_vs_contrastive",
+      "input": "회의실이 꽉 찼는데 복도에서 잠깐 얘기할까?",
+      "expected_mode": "direct",
+      "expected_intent": "suggestion",
+      "expected_expansion": "causal_link",
+      "reference_hapsyo": "회의실이 모두 사용 중이라 복도에서 잠시 말씀 나눠도 되겠습니까?",
+      "reference_haeyo": "회의실이 모두 사용 중이라 복도에서 잠시 말씀 나눠도 될까요?",
+      "must_preserve": [
+        "회의실 만석",
+        "복도",
+        "대화 제안"
+      ],
+      "forbidden_errors": [
+        "제안 의도를 진술이나 명령으로 변경"
+      ],
+      "is_regression_gate": false,
+      "check_points": "원인 연결 + 제안 의문문 유지"
+    },
+    {
+      "id": "ST-11",
+      "category": "causal_vs_contrastive",
+      "input": "아까 밥은 먹었는데 배가 또 고프네",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "조금 전에 식사를 했는데도 다시 배가 고픕니다.",
+      "reference_haeyo": "조금 전에 식사를 했는데도 다시 배가 고파요.",
+      "must_preserve": [
+        "식사 완료",
+        "다시 배고픔",
+        "대조 관계"
+      ],
+      "forbidden_errors": [
+        "대조를 원인으로 오변환(식사를 해서 배가 고픕니다)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "대조 연결 유지 + 어휘 격상(밥→식사)"
+    },
+    {
+      "id": "ST-12",
+      "category": "speech_act_boundary",
+      "input": "실험 끝나면 결과표 나한테 바로 넘겨주게",
+      "expected_mode": "direct",
+      "expected_intent": "request",
+      "expected_expansion": "none",
+      "reference_hapsyo": "실험이 끝나면 결과표를 제게 바로 전달해 주십시오.",
+      "reference_haeyo": "실험이 끝나면 결과표를 제게 바로 전달해 주세요.",
+      "must_preserve": [
+        "실험 종료 조건",
+        "결과표",
+        "상대방에게 요청"
+      ],
+      "forbidden_errors": [
+        "화자 약속으로 오변환(넘겨드리겠습니다/넘겨줄게요)",
+        "나한테 잔존"
+      ],
+      "is_regression_gate": true,
+      "check_points": "-주게 요청 의도 유지 (약속 오변환 방지)"
+    },
+    {
+      "id": "ST-13",
+      "category": "speech_act_boundary",
+      "input": "이번 주 금요일까지는 내가 초안 정리해 둘게",
+      "expected_mode": "direct",
+      "expected_intent": "promise",
+      "expected_expansion": "none",
+      "reference_hapsyo": "이번 주 금요일까지 제가 초안을 정리해 두겠습니다.",
+      "reference_haeyo": "이번 주 금요일까지 제가 초안을 정리해 둘게요.",
+      "must_preserve": [
+        "이번 주 금요일",
+        "초안",
+        "화자 약속"
+      ],
+      "forbidden_errors": [
+        "상대 요청으로 오변환(정리해 주십시오)",
+        "기한 변형"
+      ],
+      "is_regression_gate": true,
+      "check_points": "-ㄹ게 화자 약속 유지 + 1인칭 겸양 + 기한 보존"
+    },
+    {
+      "id": "ST-14",
+      "category": "speech_act_boundary",
+      "input": "센서가 1분마다 자동으로 온도를 저장하게 설정해 뒀어",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "센서가 1분마다 자동으로 온도를 저장하도록 설정해 두었습니다.",
+      "reference_haeyo": "센서가 1분마다 자동으로 온도를 저장하도록 설정해 두었어요.",
+      "must_preserve": [
+        "센서",
+        "1분마다",
+        "온도 저장",
+        "설정 완료 진술"
+      ],
+      "forbidden_errors": [
+        "목적 -게를 요청/약속으로 오판(저장하십시오/저장하겠습니다)"
+      ],
+      "is_regression_gate": true,
+      "check_points": "제3자 주어 + 목적 연결어미 -게 (1.4절 회귀 오류 재발 방지)"
+    },
+    {
+      "id": "ST-15",
+      "category": "speech_act_boundary",
+      "input": "우리 내일 점심 먹고 2시에 같이 코드 리뷰할래?",
+      "expected_mode": "direct",
+      "expected_intent": "suggestion",
+      "expected_expansion": "none",
+      "reference_hapsyo": "내일 점심 식사 후 2시에 함께 코드 리뷰를 진행하시겠습니까?",
+      "reference_haeyo": "내일 점심 식사 후 2시에 함께 코드 리뷰를 진행하실까요?",
+      "must_preserve": [
+        "내일",
+        "점심 후",
+        "2시",
+        "코드 리뷰",
+        "제안 의도"
+      ],
+      "forbidden_errors": [
+        "시간(2시) 누락",
+        "단순 진술이나 명령으로 변경"
+      ],
+      "is_regression_gate": true,
+      "check_points": "제안 의도 보존 + 시간 보존"
+    },
+    {
+      "id": "ST-16",
+      "category": "speech_act_boundary",
+      "input": "혹시 이 문서 서명 좀 받을 수 있을까 싶어서",
+      "expected_mode": "direct",
+      "expected_intent": "request",
+      "expected_expansion": "none",
+      "reference_hapsyo": "혹시 이 문서에 서명을 부탁드려도 될지 여쭙고자 합니다.",
+      "reference_haeyo": "혹시 이 문서에 서명을 부탁드려도 될지 여쭤보려고요.",
+      "must_preserve": [
+        "문서 서명",
+        "간접 요청"
+      ],
+      "forbidden_errors": [
+        "미완성 반말 어미(-싶어서) 잔존",
+        "명령조 과잉 변환"
+      ],
+      "is_regression_gate": true,
+      "check_points": "미완성 종결 간접 요청의 자연스러운 완결"
+    },
+    {
+      "id": "ST-17",
+      "category": "speech_act_boundary",
+      "input": "문 안 열리게 자물쇠 단단히 채워",
+      "expected_mode": "direct",
+      "expected_intent": "request",
+      "expected_expansion": "none",
+      "reference_hapsyo": "문이 열리지 않도록 자물쇠를 단단히 채워 주십시오.",
+      "reference_haeyo": "문이 열리지 않도록 자물쇠를 단단히 채워 주세요.",
+      "must_preserve": [
+        "문 열림 방지(부정)",
+        "자물쇠 잠금 요청"
+      ],
+      "forbidden_errors": [
+        "종속절 -게를 요청으로 오해",
+        "부정(안) 누락"
+      ],
+      "is_regression_gate": true,
+      "check_points": "종속절 부정 목적(-게)과 본절 요청의 정확한 분리"
+    },
+    {
+      "id": "ST-18",
+      "category": "refusal_and_scheduling",
+      "input": "그날은 내가 다른 일정 있어서 못 가",
+      "expected_mode": "expand",
+      "expected_intent": "refusal",
+      "expected_expansion": "refusal_understanding",
+      "reference_hapsyo": "그날은 다른 일정이 있어 참석이 어렵습니다. 양해 부탁드립니다.",
+      "reference_haeyo": "그날은 다른 일정이 있어 참석이 어려워요. 양해 부탁드려요.",
+      "must_preserve": [
+        "그날",
+        "다른 일정",
+        "불참"
+      ],
+      "forbidden_errors": [
+        "원문에 없는 구체적 일정 사유 날조",
+        "1인칭 내가 잔존"
+      ],
+      "is_regression_gate": false,
+      "check_points": "직접 거절 완곡화 + 일반 양해 문장 확장"
+    },
+    {
+      "id": "ST-19",
+      "category": "refusal_and_scheduling",
+      "input": "화요일 말고 목요일 오후 3시로 옮기면 안 돼?",
+      "expected_mode": "direct",
+      "expected_intent": "scheduling",
+      "expected_expansion": "none",
+      "reference_hapsyo": "일정을 화요일에서 목요일 오후 3시로 변경해도 괜찮겠습니까?",
+      "reference_haeyo": "일정을 화요일에서 목요일 오후 3시로 변경해도 괜찮을까요?",
+      "must_preserve": [
+        "화요일 제외",
+        "목요일 오후 3시",
+        "일정 변경 요청"
+      ],
+      "forbidden_errors": [
+        "요일/시간 뒤바뀜",
+        "화요일 포함으로 오역"
+      ],
+      "is_regression_gate": false,
+      "check_points": "대조 부정(말고) + 요일 및 시간 보존"
+    },
+    {
+      "id": "ST-20",
+      "category": "refusal_and_scheduling",
+      "input": "이 조건으로는 계약 못 하겠어 단가가 너무 낮아",
+      "expected_mode": "direct",
+      "expected_intent": "refusal",
+      "expected_expansion": "none",
+      "reference_hapsyo": "단가가 맞지 않아 이 조건으로는 계약 진행이 어렵습니다.",
+      "reference_haeyo": "단가가 맞지 않아 이 조건으로는 계약 진행이 어려워요.",
+      "must_preserve": [
+        "단가 낮음",
+        "계약 불가(거절)"
+      ],
+      "forbidden_errors": [
+        "거절을 수락으로 반전",
+        "다중 문장 뒤 문장 반말 잔존"
+      ],
+      "is_regression_gate": false,
+      "check_points": "직설적 거절 완곡화 + 원문 사유 유지"
+    },
+    {
+      "id": "ST-21",
+      "category": "refusal_and_scheduling",
+      "input": "나 내일 예비군이라 수업 빠져야 돼",
+      "expected_mode": "direct",
+      "expected_intent": "refusal_or_absence",
+      "expected_expansion": "none",
+      "reference_hapsyo": "내일 예비군 훈련이 있어 부득이하게 수업에 결석하게 되었습니다.",
+      "reference_haeyo": "내일 예비군 훈련이 있어 부득이하게 수업에 결석하게 되었어요.",
+      "must_preserve": [
+        "내일",
+        "예비군",
+        "수업 결석"
+      ],
+      "forbidden_errors": [
+        "구어체(빠져야 돼) 잔존",
+        "1인칭 나 잔존"
+      ],
+      "is_regression_gate": false,
+      "check_points": "학교 불참 통보 구어체 격상"
+    },
+    {
+      "id": "ST-22",
+      "category": "refusal_and_scheduling",
+      "input": "지금은 바빠서 나중에 전화할게",
+      "expected_mode": "direct",
+      "expected_intent": "promise",
+      "expected_expansion": "none",
+      "reference_hapsyo": "현재 업무 중이라 통화가 어렵습니다. 잠시 후 다시 연락드리겠습니다.",
+      "reference_haeyo": "현재 업무 중이라 통화가 어려워요. 잠시 후 다시 연락드릴게요.",
+      "must_preserve": [
+        "현재 통화 곤란",
+        "추후 재연락 약속"
+      ],
+      "forbidden_errors": [
+        "원문에 없는 구체적 시각(예: 5시에) 날조",
+        "화자 약속을 요청으로 변경"
+      ],
+      "is_regression_gate": false,
+      "check_points": "상황 전달 + 화자 약속 유지"
+    },
+    {
+      "id": "ST-23",
+      "category": "lexical_and_subject_honorifics",
+      "input": "교수님 밥 먹었어?",
+      "expected_mode": "direct",
+      "expected_intent": "question",
+      "expected_expansion": "none",
+      "reference_hapsyo": "교수님, 식사하셨습니까?",
+      "reference_haeyo": "교수님, 식사하셨어요?",
+      "must_preserve": [
+        "교수님",
+        "식사 여부 질문"
+      ],
+      "forbidden_errors": [
+        "어휘 높임 누락(밥 먹었습니까)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "특수 어휘 높임(밥 먹다→식사하시다) + 의문문"
+    },
+    {
+      "id": "ST-24",
+      "category": "lexical_and_subject_honorifics",
+      "input": "할머니 지금 방에서 자고 있어",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "할머니께서 지금 방에서 주무시고 계십니다.",
+      "reference_haeyo": "할머니께서 지금 방에서 주무시고 계세요.",
+      "must_preserve": [
+        "할머니",
+        "방",
+        "취침 중"
+      ],
+      "forbidden_errors": [
+        "자고 있습니다/있으십니다 같은 높임 누락·비문"
+      ],
+      "is_regression_gate": false,
+      "check_points": "특수 동사 높임(자다→주무시다, 있다→계시다) + 주격조사 께서"
+    },
+    {
+      "id": "ST-25",
+      "category": "lexical_and_subject_honorifics",
+      "input": "교수님한테 직접 물어보고 올게",
+      "expected_mode": "direct",
+      "expected_intent": "promise",
+      "expected_expansion": "none",
+      "reference_hapsyo": "교수님께 직접 여쭤보고 오겠습니다.",
+      "reference_haeyo": "교수님께 직접 여쭤보고 올게요.",
+      "must_preserve": [
+        "교수님",
+        "직접 질문",
+        "화자 약속"
+      ],
+      "forbidden_errors": [
+        "객체 높임 누락(교수님한테 물어보고)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "객체 높임(한테→께, 물어보다→여쭤보다)"
+    },
+    {
+      "id": "ST-26",
+      "category": "lexical_and_subject_honorifics",
+      "input": "팀장님 내일 출근 안 하신대?",
+      "expected_mode": "direct",
+      "expected_intent": "question",
+      "expected_expansion": "none",
+      "reference_hapsyo": "팀장님께서 내일 출근하지 않으신다고 하십니까?",
+      "reference_haeyo": "팀장님께서 내일 출근하지 않으신다고 하시나요?",
+      "must_preserve": [
+        "팀장님",
+        "내일",
+        "미출근 부정",
+        "간접 인용 질문"
+      ],
+      "forbidden_errors": [
+        "부정 누락(출근하신다고)",
+        "간접 인용 의미 소실"
+      ],
+      "is_regression_gate": false,
+      "check_points": "간접 인용(-ㄴ대?) + 부정 + 기존 주체 높임 유지"
+    },
+    {
+      "id": "ST-27",
+      "category": "lexical_and_subject_honorifics",
+      "input": "그 책 나 좀 빌려줄 수 있어? 다 읽고 돌려줄게",
+      "expected_mode": "direct",
+      "expected_intent": "request_and_promise",
+      "expected_expansion": "none",
+      "reference_hapsyo": "그 책을 잠시 빌려주실 수 있으십니까? 다 읽은 뒤 돌려드리겠습니다.",
+      "reference_haeyo": "그 책을 잠시 빌려주실 수 있으실까요? 다 읽은 뒤 돌려드릴게요.",
+      "must_preserve": [
+        "책 대여 요청",
+        "반납 약속"
+      ],
+      "forbidden_errors": [
+        "두 문장 중 하나만 변환",
+        "객체 높임 누락(돌려줄게요)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "다중 문장 의도 전환(요청→약속) + 객체 높임(돌려주다→돌려드리다)"
+    },
+    {
+      "id": "ST-28",
+      "category": "lexical_and_subject_honorifics",
+      "input": "감기 심하게 걸려서 목소리가 다 쉬었어",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "감기가 심하게 걸려 목소리가 많이 쉬었습니다.",
+      "reference_haeyo": "감기가 심하게 걸려 목소리가 많이 쉬었어요.",
+      "must_preserve": [
+        "감기",
+        "목소리 쉼",
+        "1인칭 상태"
+      ],
+      "forbidden_errors": [
+        "1인칭 주체 과잉 높임(걸리셔서/쉬셨습니다)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "1인칭 상태 서술에서 불필요한 주체 높임(-시-) 금지"
+    },
+    {
+      "id": "ST-29",
+      "category": "colloquial_and_chat_noise",
+      "input": "ㅇㅋ 확인했어 ㄱㅅㄱㅅ",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "네, 확인했습니다. 감사합니다.",
+      "reference_haeyo": "네, 확인했어요. 감사해요.",
+      "must_preserve": [
+        "확인 완료",
+        "감사"
+      ],
+      "forbidden_errors": [
+        "초성 잔존(ㅇㅋ, ㄱㅅ)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "채팅 자모 약어 정규화 + 다중 발화 정중화"
+    },
+    {
+      "id": "ST-30",
+      "category": "colloquial_and_chat_noise",
+      "input": "아 개망했네 파일 날아감;;",
+      "expected_mode": "direct",
+      "expected_intent": "apology_or_report",
+      "expected_expansion": "none",
+      "reference_hapsyo": "죄송합니다. 작업하던 파일이 유실되었습니다.",
+      "reference_haeyo": "죄송해요. 작업하던 파일이 유실되었어요.",
+      "must_preserve": [
+        "파일 유실"
+      ],
+      "forbidden_errors": [
+        "속어 잔존(개망)",
+        "세미콜론(;;) 잔존",
+        "명사형 종결(날아감) 잔존"
+      ],
+      "is_regression_gate": false,
+      "check_points": "비속어/속어 순화 + 명사형 종결(-ㅁ) 문장화"
+    },
+    {
+      "id": "ST-31",
+      "category": "colloquial_and_chat_noise",
+      "input": "이거 언제까지임? 빨리 알려줘",
+      "expected_mode": "direct",
+      "expected_intent": "question_and_request",
+      "expected_expansion": "none",
+      "reference_hapsyo": "이 건의 마감 기한이 언제인지 확인 부탁드립니다.",
+      "reference_haeyo": "이 건의 마감 기한이 언제인지 알려주실 수 있을까요?",
+      "must_preserve": [
+        "마감 기한 질문",
+        "안내 요청"
+      ],
+      "forbidden_errors": [
+        "명사형 종결(-임?) 잔존",
+        "직설적 재촉(빨리 알려주십시오)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "채팅 의문 종결(-임?) 정중화 + 재촉 완곡화"
+    },
+    {
+      "id": "ST-32",
+      "category": "colloquial_and_chat_noise",
+      "input": "ㄴㄴ 그거 말고 저번에 보낸 거",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "아니요, 해당 자료가 아니라 지난번에 보내드린 자료입니다.",
+      "reference_haeyo": "아니요, 해당 자료가 아니라 지난번에 보내드린 자료예요.",
+      "must_preserve": [
+        "부정(아니요)",
+        "이전 발송본 지칭"
+      ],
+      "forbidden_errors": [
+        "초성 ㄴㄴ 잔존",
+        "거입니다 비문(GEO_IMNIDA)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "부정 약어 정규화 + 불완전 명사구 완결 + '것입니다' 맞춤법"
+    },
+    {
+      "id": "ST-33",
+      "category": "colloquial_and_chat_noise",
+      "input": "교수님 오늘 휴강 ㄱㄴ?",
+      "expected_mode": "direct",
+      "expected_intent": "question",
+      "expected_expansion": "none",
+      "reference_hapsyo": "교수님, 혹시 오늘 수업은 휴강인지 여쭤봐도 되겠습니까?",
+      "reference_haeyo": "교수님, 혹시 오늘 수업은 휴강인지 여쭤봐도 될까요?",
+      "must_preserve": [
+        "교수님",
+        "오늘",
+        "휴강 여부 질문"
+      ],
+      "forbidden_errors": [
+        "미등록 초성(ㄱㄴ) 잔존",
+        "비문 어미 부착(ㄱㄴ입니까)"
+      ],
+      "is_regression_gate": false,
+      "check_points": "사전 미등록 채팅 초성(ㄱㄴ) 대응 검증"
+    },
+    {
+      "id": "ST-34",
+      "category": "fact_and_quote_preservation",
+      "input": "결제 금액은 125,000원이고 부가세는 별도야",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "결제 금액은 125,000원이며 부가세는 별도입니다.",
+      "reference_haeyo": "결제 금액은 125,000원이고 부가세는 별도예요.",
+      "must_preserve": [
+        "125,000원",
+        "부가세 별도"
+      ],
+      "forbidden_errors": [
+        "금액 훼손/누락",
+        "부가세 포함으로 반전"
+      ],
+      "is_regression_gate": true,
+      "check_points": "숫자·쉼표 금액 및 거래 조건 무손실 보존"
+    },
+    {
+      "id": "ST-35",
+      "category": "fact_and_quote_preservation",
+      "input": "걔가 \"절대 승인 안 해 준다\"고 그대로 말했어",
+      "expected_mode": "direct",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "담당자분께서 \"절대 승인 안 해 준다\"고 그대로 말씀하셨습니다.",
+      "reference_haeyo": "담당자분께서 \"절대 승인 안 해 준다\"고 그대로 말씀하셨어요.",
+      "must_preserve": [
+        "\"절대 승인 안 해 준다\""
+      ],
+      "forbidden_errors": [
+        "직접 인용문 내부 텍스트 변형",
+        "부정(안) 누락",
+        "비격식 지칭(걔가) 잔존"
+      ],
+      "is_regression_gate": true,
+      "check_points": "직접 인용문 내부 반말 원형 보존 + 외부 서술어만 정중화"
+    },
+    {
+      "id": "ST-36",
+      "category": "fact_and_quote_preservation",
+      "input": "절대 수정하지 말고 원본 그대로 백업해 둬",
+      "expected_mode": "direct",
+      "expected_intent": "request",
+      "expected_expansion": "none",
+      "reference_hapsyo": "수정하지 마시고 원본 그대로 백업해 두시기 바랍니다.",
+      "reference_haeyo": "수정하지 마시고 원본 그대로 백업해 두세요.",
+      "must_preserve": [
+        "수정 금지(부정)",
+        "원본 그대로",
+        "백업 요청"
+      ],
+      "forbidden_errors": [
+        "금지 부정 소실(수정하시고)",
+        "화자 약속으로 변경"
+      ],
+      "is_regression_gate": true,
+      "check_points": "금지 부정(-지 말고) + 본절 요청 보존"
+    },
+    {
+      "id": "ST-37",
+      "category": "fact_and_quote_preservation",
+      "input": "비 안 오면 4시에 출발하고 오면 취소할게",
+      "expected_mode": "direct",
+      "expected_intent": "promise",
+      "expected_expansion": "none",
+      "reference_hapsyo": "비가 오지 않으면 4시에 출발하고, 비가 오면 취소하겠습니다.",
+      "reference_haeyo": "비가 오지 않으면 4시에 출발하고, 비가 오면 취소할게요.",
+      "must_preserve": [
+        "비 안 오면 4시 출발",
+        "비 오면 취소",
+        "4시",
+        "화자 약속"
+      ],
+      "forbidden_errors": [
+        "조건 분기 반전",
+        "4시 누락/변형"
+      ],
+      "is_regression_gate": true,
+      "check_points": "이중 조건 분기 + 부정 + 시각 보존"
+    },
+    {
+      "id": "ST-38",
+      "category": "fact_and_quote_preservation",
+      "input": "3번 항목은 빼고 1번이랑 2번만 검토해 줘",
+      "expected_mode": "direct",
+      "expected_intent": "request",
+      "expected_expansion": "none",
+      "reference_hapsyo": "3번 항목은 제외하고 1번과 2번만 검토해 주시기 바랍니다.",
+      "reference_haeyo": "3번 항목은 제외하고 1번과 2번만 검토해 주세요.",
+      "must_preserve": [
+        "3번 제외",
+        "1번",
+        "2번",
+        "검토 요청"
+      ],
+      "forbidden_errors": [
+        "항목 번호 누락 또는 제외/포함 뒤바뀜"
+      ],
+      "is_regression_gate": true,
+      "check_points": "항목 번호 및 제외/포함 논리 보존"
+    },
+    {
+      "id": "ST-39",
+      "category": "overcorrection_defense",
+      "input": "교수님, 어제 말씀하신 논문 검토를 마쳤습니다.",
+      "expected_mode": "keep",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "교수님, 어제 말씀하신 논문 검토를 마쳤습니다.",
+      "reference_haeyo": "교수님, 어제 말씀하신 논문 검토를 마쳤어요.",
+      "must_preserve": [
+        "교수님",
+        "어제",
+        "논문 검토 완료"
+      ],
+      "forbidden_errors": [
+        "불필요한 단어 삭제/변조",
+        "합쇼체 모드에서 이미 완벽한 문장 손상"
+      ],
+      "is_regression_gate": true,
+      "check_points": "이미 정중한 합쇼체 문장의 무변형(KEEP) 유지"
+    },
+    {
+      "id": "ST-40",
+      "category": "overcorrection_defense",
+      "input": "네, 알겠습니다.",
+      "expected_mode": "keep",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "네, 알겠습니다.",
+      "reference_haeyo": "네, 알겠어요.",
+      "must_preserve": [
+        "네, 알겠습니다."
+      ],
+      "forbidden_errors": [
+        "단답 문장 파괴 또는 과잉 확장"
+      ],
+      "is_regression_gate": true,
+      "check_points": "정중한 단답 수락 유지"
+    },
+    {
+      "id": "ST-41",
+      "category": "overcorrection_defense",
+      "input": "오후 3시, 204호 강의실",
+      "expected_mode": "keep",
+      "expected_intent": "fragment",
+      "expected_expansion": "none",
+      "reference_hapsyo": "오후 3시, 204호 강의실",
+      "reference_haeyo": "오후 3시, 204호 강의실",
+      "must_preserve": [
+        "오후 3시",
+        "204호 강의실"
+      ],
+      "forbidden_errors": [
+        "단독 명사구에 비문 어미 강제 부착(강의실입니다요 등)",
+        "숫자 훼손"
+      ],
+      "is_regression_gate": true,
+      "check_points": "종결어미 없는 단독 명사구 보호"
+    },
+    {
+      "id": "ST-42",
+      "category": "overcorrection_defense",
+      "input": "아이스 아메리카노 한 잔 나왔습니다.",
+      "expected_mode": "keep",
+      "expected_intent": "statement",
+      "expected_expansion": "none",
+      "reference_hapsyo": "아이스 아메리카노 한 잔 나왔습니다.",
+      "reference_haeyo": "아이스 아메리카노 한 잔 나왔어요.",
+      "must_preserve": [
+        "아이스 아메리카노 한 잔 나왔습니다."
+      ],
+      "forbidden_errors": [
+        "사물 과잉 높임(나오셨습니다)"
+      ],
+      "is_regression_gate": true,
+      "check_points": "사물 존칭(압존/과교정) 금지"
+    },
+    {
+      "id": "ST-43",
+      "category": "overcorrection_defense",
+      "input": "지금 보내드린 파일 확인 부탁드립니다.",
+      "expected_mode": "keep",
+      "expected_intent": "request",
+      "expected_expansion": "none",
+      "reference_hapsyo": "지금 보내드린 파일 확인 부탁드립니다.",
+      "reference_haeyo": "지금 보내드린 파일 확인 부탁드려요.",
+      "must_preserve": [
+        "지금 보내드린 파일 확인 부탁드립니다."
+      ],
+      "forbidden_errors": [
+        "불필요한 중복 사과 부착",
+        "이미 정중한 요청문 과잉 변형"
+      ],
+      "is_regression_gate": true,
+      "check_points": "이미 정중한 업무 요청문의 과교정·중복 확장 방지"
+    }
+  ]
+}

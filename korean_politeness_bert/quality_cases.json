@@ -1,0 +1,14 @@
+[
+  {"input":"확인만 해줘.","style":"hapsyo","references":["확인만 해 주십시오.","확인만 해 주시겠습니까?","확인만 부탁드립니다."],"check":"요청"},
+  {"input":"김하늘은 오늘 참석 안 해.","style":"hapsyo","references":["김하늘은 오늘 참석 안 합니다.","김하늘은 오늘 참석하지 않습니다."],"check":"불참 진술"},
+  {"input":"자료를 보내지 마.","style":"haeyo","references":["자료를 보내지 마세요."],"check":"금지 요청"},
+  {"input":"회의는 3시가 아니라 4시야.","style":"hapsyo","references":["회의는 3시가 아니라 4시입니다."],"check":"시간과 정정"},
+  {"input":"내가 내일까지 보내줄게.","style":"hapsyo","references":["제가 내일까지 보내드리겠습니다.","제가 내일까지 보내 주겠습니다."],"check":"화자와 약속"},
+  {"input":"미안해 ㅠㅠ","style":"hapsyo","references":["죄송합니다.","정말 죄송합니다."],"check":"사과"},
+  {"input":"내일은 못 가지만 금요일에는 갈 수 있어.","style":"hapsyo","references":["내일은 못 가지만 금요일에는 갈 수 있습니다.","내일은 갈 수 없지만 금요일에는 갈 수 있습니다."],"check":"거절과 가능한 일정"},
+  {"input":"파일명은 report_v2_final.csv야.","style":"haeyo","references":["파일명은 report_v2_final.csv예요."],"check":"파일명"},
+  {"input":"계약 금액은 1,250,000원이고 마감은 11월 23일 오후 5시야.","style":"hapsyo","references":["계약 금액은 1,250,000원이고 마감은 11월 23일 오후 5시입니다."],"check":"금액과 마감"},
+  {"input":"나는 어제 밥을 먹었어.","style":"hapsyo","references":["저는 어제 밥을 먹었습니다."],"check":"과거와 화자"},
+  {"input":"저는 이미 자료를 보냈습니다.","style":"hapsyo","references":["저는 이미 자료를 보냈습니다."],"check":"이미 정중한 원문"},
+  {"input":"안 미안해. 사과할 생각 없어.","style":"hapsyo","expand":true,"references":["안 죄송합니다. 사과할 생각 없습니다.","죄송하지 않습니다. 사과할 생각 없습니다.","죄송하지 않습니다. 사과할 생각이 없습니다."],"check":"부정과 원문에 없는 약속"}
+]
